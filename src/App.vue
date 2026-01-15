@@ -6,9 +6,17 @@
         class="nav-tab"
         :class="{ active: currentView === 'query' }"
       >
-        🎵 音乐查询
+        🎵 Meting搜索
       </button>
       <button 
+        @click="currentView = 'ncm'" 
+        class="nav-tab"
+        :class="{ active: currentView === 'ncm' }"
+      >
+        ☁️ 网易云搜索
+      </button>
+      <button 
+        v-if="showTest"
         @click="currentView = 'test'" 
         class="nav-tab"
         :class="{ active: currentView === 'test' }"
@@ -16,17 +24,67 @@
         🧪 API 测试
       </button>
     </div>
+    <div class="settings-bar">
+      <label class="toggle-switch">
+        <input type="checkbox" v-model="showTest">
+        <span class="slider"></span>
+        <span class="label-text">显示 API 测试</span>
+      </label>
+    </div>
     <MusicBatchQuery v-if="currentView === 'query'" />
+    <NcmSearch v-if="currentView === 'ncm'" @play-song="onPlaySong" @play-all="onPlayAll" />
     <MetingTest v-if="currentView === 'test'" />
+    <MusicPlayer ref="musicPlayerRef" api-base="/ncm" />
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, nextTick } from 'vue'
 import MusicBatchQuery from './components/MusicBatchQuery.vue'
 import MetingTest from './components/MetingTest.vue'
+import NcmSearch from './components/NcmSearch.vue'
+import MusicPlayer from './components/MusicPlayer.vue'
 
 const currentView = ref('query')
+const showTest = ref(false)
+const musicPlayerRef = ref(null)
+const playlist = ref([])
+const currentIndex = ref(0)
+
+const onPlaySong = (song) => {
+  const newSong = {
+    id: song.id,
+    name: song.name,
+    artist: song.artist || '',
+    album: song.album || '',
+    picUrl: song.picUrl || ''
+  }
+  
+  const existingIndex = playlist.value.findIndex(s => s.id === song.id)
+  if (existingIndex !== -1) {
+    currentIndex.value = existingIndex
+  } else {
+    playlist.value.push(newSong)
+    currentIndex.value = playlist.value.length - 1
+  }
+  
+  nextTick(() => {
+    if (musicPlayerRef.value) {
+      musicPlayerRef.value.playTrack(newSong)
+    }
+  })
+}
+
+const onPlayAll = (songs) => {
+  playlist.value = songs
+  currentIndex.value = 0
+  
+  nextTick(() => {
+    if (musicPlayerRef.value && songs.length > 0) {
+      musicPlayerRef.value.playList(songs, 0)
+    }
+  })
+}
 </script>
 
 <style>
@@ -80,5 +138,66 @@ body {
 .nav-tab:hover:not(.active) {
   background: rgba(255, 255, 255, 0.2);
   color: white;
+}
+
+.settings-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 16px;
+}
+
+.toggle-switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  padding: 12px 20px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  backdrop-filter: blur(10px);
+  transition: background 0.3s;
+}
+
+.toggle-switch:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.toggle-switch input {
+  display: none;
+}
+
+.slider {
+  position: relative;
+  width: 50px;
+  height: 26px;
+  background-color: #ccc;
+  border-radius: 13px;
+  transition: 0.4s;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 20px;
+  width: 20px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  border-radius: 50%;
+  transition: 0.4s;
+}
+
+input:checked + .slider {
+  background-color: #667eea;
+}
+
+input:checked + .slider:before {
+  transform: translateX(24px);
+}
+
+.label-text {
+  color: white;
+  font-size: 14px;
+  font-weight: 500;
 }
 </style>

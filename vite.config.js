@@ -14,7 +14,7 @@ export default defineConfig({
     })
   ],
   server: {
-    port: 3000,
+    port: 8080,
     open: true,
     proxy: {
       // 网易云音乐代理
@@ -46,6 +46,12 @@ export default defineConfig({
         target: 'https://api.injahow.cn',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api/, '')
+      },
+      // NCM API Enhanced 代理
+      '/ncm': {
+        target: 'http://localhost:3000',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/ncm/, '')
       },
     }
   }

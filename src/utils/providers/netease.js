@@ -57,7 +57,7 @@ export default class NeteaseProvider extends BaseProvider {
   song(id) {
     return {
       method: 'POST',
-      url: 'http://music.163.com/api/v3/song/detail/',
+      url: '/netease/api/v3/song/detail/',
       body: {
         c: `[{"id":${id},"v":0}]`
       },
@@ -72,7 +72,7 @@ export default class NeteaseProvider extends BaseProvider {
   album(id) {
     return {
       method: 'POST',
-      url: `http://music.163.com/api/v1/album/${id}`,
+      url: `/netease/api/v1/album/${id}`,
       body: {
         total: 'true',
         offset: '0',
@@ -110,7 +110,7 @@ export default class NeteaseProvider extends BaseProvider {
   playlist(id) {
     return {
       method: 'POST',
-      url: 'http://music.163.com/api/v6/playlist/detail',
+      url: '/netease/api/v6/playlist/detail',
       body: {
         s: '0',
         id: id,
@@ -128,7 +128,7 @@ export default class NeteaseProvider extends BaseProvider {
   url(id, br = 320) {
     return {
       method: 'POST',
-      url: 'http://music.163.com/api/song/enhance/player/url',
+      url: '/netease/api/song/enhance/player/url',
       body: {
         ids: [id],
         br: br * 1000
